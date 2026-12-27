@@ -1,0 +1,41 @@
+[2026/12/27 20:08:25] [Log]: HyperDesktopDuplication: filenamePrefix: Global\HDD-639339989052532607
+[2026/12/27 20:08:25] [Log]: [OpenTrack] listening on 127.0.0.1:4242
+[2026/12/27 20:08:25] [Log]: [OpenTrack] receiving pose: position=(0.00, 0.00, 0.00) rotation=(11.81, 335.39, 357.53)
+[2026/12/27 20:08:28] [Log]: HyperDesktopDuplication: display 0: 1920x1080, name=\\.\DISPLAY1, primary=True
+[2026/12/27 20:08:28] [Log]: HyperDesktopDuplication: display 0: texture created with size: 1920x1080
+[2026/12/27 20:08:28] [Warning]: BoxColliders does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "App/HDD_Manager/Monitor 0/DesktopRenderer"
+[2026/12/27 20:09:59] [Log]: HyperDesktopDuplication: filenamePrefix: Global\HDD-639339989990194474
+[2026/12/27 20:09:59] [Log]: [OpenTrack] listening on 127.0.0.1:4242
+[2026/12/27 20:09:59] [Log]: [OpenTrack] receiving pose: position=(0.00, 0.00, 0.00) rotation=(55.76, 140.31, 346.95)
+[2026/12/27 20:10:03] [Exception]: RpcException: Status(StatusCode="Unavailable", Detail="failed to connect to all addresses", DebugException="Grpc.Core.Internal.CoreErrorDetailException: {"created":"@1798373403.662000000","description":"Failed to pick subchannel","file":"..\..\..\src\core\ext\filters\client_channel\client_channel.cc","file_line":3218,"referenced_errors":[{"created":"@1798373403.662000000","description":"failed to connect to all addresses","file":"..\..\..\src\core\lib\transport\error_utils.cc","file_line":165,"grpc_status":14}]}")
+HyperDesktopDuplication.HDD_Manager.Refresh () (at <07d7a7fd4c7843ceb371f5705f723575>:0)
+App+<>c__DisplayClass0_0.<Awake>b__2 () (at <07d7a7fd4c7843ceb371f5705f723575>:0)
+System.Runtime.CompilerServices.AsyncMethodBuilderCore+<>c.<ThrowAsync>b__7_0 (System.Object state) (at <d6232873609549b8a045fa15811a5bd3>:0)
+UnityEngine.UnitySynchronizationContext+WorkRequest.Invoke () (at <8f08a9c50e754d68a8ccfbcabab6a3af>:0)
+UnityEngine.UnitySynchronizationContext.Exec () (at <8f08a9c50e754d68a8ccfbcabab6a3af>:0)
+UnityEngine.UnitySynchronizationContext.ExecuteTasks () (at <8f08a9c50e754d68a8ccfbcabab6a3af>:0)
+
+[2026/12/27 20:11:15] [Log]: HyperDesktopDuplication: filenamePrefix: Global\HDD-639339990754716992
+[2026/12/27 20:11:16] [Log]: [OpenTrack] listening on 127.0.0.1:4242
+[2026/12/27 20:11:16] [Log]: [OpenTrack] receiving pose: position=(0.00, 0.00, 0.00) rotation=(16.06, 358.57, 356.62)
+[2026/12/27 20:11:18] [Log]: HyperDesktopDuplication: display 0: 1920x1080, name=\\.\DISPLAY1, primary=True
+[2026/12/27 20:11:18] [Log]: HyperDesktopDuplication: display 0: texture created with size: 1920x1080
+[2026/12/27 20:11:18] [Warning]: BoxColliders does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "App/HDD_Manager/Monitor 0/DesktopRenderer"
+[2026/12/27 20:11:47] [Log]: HyperDesktopDuplication: display 0: capture deleted
+[2026/12/27 20:18:17] [Log]: HyperDesktopDuplication: filenamePrefix: Global\HDD-639339994975402695
+[2026/12/27 20:18:18] [Log]: [OpenTrack] listening on 127.0.0.1:4242
+[2026/12/27 20:18:18] [Log]: [OpenTrack] receiving pose: position=(0.00, 0.00, 0.00) rotation=(4.15, 1.30, 1.11)
+[2026/12/27 20:18:20] [Log]: HyperDesktopDuplication: display 0: 1920x1080, name=\\.\DISPLAY1, primary=True
+[2026/12/27 20:18:20] [Log]: HyperDesktopDuplication: display 1: 1920x1080, name=\\.\DISPLAY2, primary=False
+[2026/12/27 20:18:20] [Log]: HyperDesktopDuplication: display 0: texture created with size: 1920x1080
+[2026/12/27 20:18:20] [Log]: HyperDesktopDuplication: display 1: texture created with size: 1920x1080
+[2026/12/27 20:18:20] [Warning]: BoxColliders does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "App/HDD_Manager/Monitor 0/DesktopRenderer"
+[2026/12/27 20:18:20] [Warning]: BoxColliders does not support negative scale or size.
+The effective box size has been forced positive and is likely to give unexpected collision geometry.
+If you absolutely need to use negative scaling you can use the convex MeshCollider. Scene hierarchy path "App/HDD_Manager/Monitor 1/DesktopRenderer"

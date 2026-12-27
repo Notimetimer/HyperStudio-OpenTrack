@@ -1,0 +1,10 @@
+{
+  "ShowOnAllDesktops": true,
+  "AutoLookAtCamera": true,
+  "TipMessageTimeout": 5.0,
+  "Port": 3030,
+  "OpenTrackHost": "127.0.0.1",
+  "OpenTrackPort": 4242,
+  "OpenTrackPositionScale": 0.01,
+  "Monitors": []
+}
