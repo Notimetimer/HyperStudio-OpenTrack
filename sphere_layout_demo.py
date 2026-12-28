@@ -8,7 +8,6 @@
   滚轮        -> 改变球面半径（弧长固定，张角随 1/R 变化）
   Ctrl + 滚轮 -> 改变相机视场角（向上长焦、向下广角）
   Ctrl + R    -> 复位方位、俯仰、半径、视场角
-  Backspace   -> 隐藏鼠标悬停的那块屏
   F5          -> 重新枚举显示器
 
 不接入 opentrack。
@@ -99,7 +98,6 @@ class Demo:
         self.canvas.pack(fill="both", expand=True)
 
         self.monitors = enum_monitors()
-        self.hidden = set()
         self.layout_offset = [0.0, 0.0]   # 整个布局的经纬偏移（度），所有屏幕一起移动
 
         self.radius = R0
@@ -161,8 +159,6 @@ class Demo:
         mpp = self.deg_per_pixel()
         rects = []
         for i, m in enumerate(self.monitors):
-            if i in self.hidden:
-                continue
             cx = (m["left"] + m["right"]) * 0.5
             cy = (m["top"] + m["bottom"]) * 0.5
             w = (m["right"] - m["left"]) * mpp
@@ -275,7 +271,7 @@ class Demo:
             rh = (m["bottom"] - m["top"]) * scale
             color = COLORS[i % len(COLORS)]
             outline = "#ffffff" if i == self.hover_index else "#000000"
-            fill = "#2a2a2a" if i in self.hidden else color
+            fill = color
             c.create_rectangle(rx, ry, rx + rw, ry + rh, fill=fill, outline=outline, width=2)
             c.create_text(rx + 6, ry + 6, anchor="nw", fill="#ffffff", font=("Consolas", 9),
                           text=f"#{i} {m['right'] - m['left']}x{m['bottom'] - m['top']}")
@@ -432,11 +428,8 @@ class Demo:
             self.yaw = 0.0
             self.pitch = 0.0
             self.layout_offset = [0.0, 0.0]
-        elif key == "BackSpace" and self.hover_index >= 0:
-            self.hidden.add(self.hover_index)
         elif key == "F5":
             self.monitors = enum_monitors()
-            self.hidden.clear()
             self.hover_index = -1
         elif key == "Page_Up":
             if ctrl:

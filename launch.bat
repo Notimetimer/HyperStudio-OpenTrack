@@ -1,4 +1,4 @@
-@echo off
+﻿@echo off
 
 :: Ref: https://stackoverflow.com/questions/1894967/how-to-request-administrator-access-inside-a-batch-file
 :: BatchGotAdmin
@@ -31,5 +31,7 @@ if '%errorlevel%' NEQ '0' (
 :--------------------------------------
 
 start shremdup.exe 3030
+:: cursor overlay: paints the cursor into desktop pixels so the projection records it; exits with HyperStudio
+start "" cursor_overlay.exe --watch HyperStudio.exe --kill shremdup.exe
 :: run with doubled resolution for a better experience
 start HyperStudio.exe -screen-width 3840 -screen-height 2160

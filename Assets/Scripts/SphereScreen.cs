@@ -12,15 +12,64 @@ public class SphereScreen : MonoBehaviour {
 
   public Vector3 sphereCenter;
   public float radius = 2f;
-  public float arcWidth = 1.3f;   // 画面在球面上的水平弧长（米），滚轮不改变
+  public float arcWidth = 1.3f;   // 画面在球面上的水平弧长（米），随整体缩放变化
   public float arcHeight = 0.73f; // 画面在球面上的垂直弧长（米）
   public float uvRotation;        // 显示器物理旋转角（度），仅用于对齐纹理
   public float yaw;               // 经度（度）
   public float pitch;             // 纬度（度），限制 ±75°
 
+  // 布局基准（由显示器布局决定）与用户拖拽偏移分开保存，
+  // 这样整体缩放时所有屏幕的角尺寸与角位置同步变化，相邻关系不会被打乱
+  public float baseYaw;
+  public float basePitch;
+  public float baseArcWidth = 1.3f;
+  public float baseArcHeight = 0.73f;
+  public float dragYaw;
+  public float dragPitch;
+  public float zoom = 1f;
+
   Mesh mesh;
 
   public Quaternion centerRotation => Quaternion.Euler(pitch, yaw, 0f);
+
+  /// 由布局基准 + 拖拽偏移 + 整体缩放计算最终角度与弧长
+  void ApplyLayout() {
+    arcWidth = baseArcWidth * zoom;
+    arcHeight = baseArcHeight * zoom;
+    yaw = baseYaw * zoom + dragYaw;
+    pitch = Mathf.Clamp(basePitch * zoom + dragPitch, -MAX_LATITUDE, MAX_LATITUDE);
+    Rebuild();
+  }
+
+  /// 设置布局基准（多屏时由 MonitorManager 逐屏计算）
+  public void SetLayout(float baseYaw, float basePitch, float baseArcWidth, float baseArcHeight) {
+    this.baseYaw = baseYaw;
+    this.basePitch = basePitch;
+    this.baseArcWidth = baseArcWidth;
+    this.baseArcHeight = baseArcHeight;
+    ApplyLayout();
+  }
+
+  /// 改变整体缩放：所有屏幕按同一比例放大/缩小，相邻关系保持不变
+  public void SetZoom(float zoom) {
+    this.zoom = Mathf.Clamp(zoom, 0.2f, 5f);
+    ApplyLayout();
+  }
+
+  /// 用户拖拽：在当前角度上叠加偏移（同样按整体缩放生效）
+  public void OffsetCenter(float dYaw, float dPitch) {
+    this.dragYaw += dYaw;
+    this.dragPitch += dPitch;
+    ApplyLayout();
+  }
+
+  /// 复位拖拽偏移与缩放
+  public void ResetView() {
+    this.dragYaw = 0f;
+    this.dragPitch = 0f;
+    this.zoom = 1f;
+    ApplyLayout();
+  }
 
   /// u/v 为纹理坐标（0~1），返回从球心指向该点的单位方向
   public Vector3 DirectionAt(float u, float v) {
@@ -32,22 +81,25 @@ public class SphereScreen : MonoBehaviour {
   public void Initialize(Vector3 center, float radius, float arcWidth, float arcHeight, float uvRotation) {
     this.sphereCenter = center;
     this.radius = Mathf.Clamp(radius, MIN_RADIUS, MAX_RADIUS);
-    this.arcWidth = arcWidth;
-    this.arcHeight = arcHeight;
+    this.baseArcWidth = arcWidth;
+    this.baseArcHeight = arcHeight;
     this.uvRotation = uvRotation;
-    this.yaw = 0f;
-    this.pitch = 0f;
-    Rebuild();
+    this.baseYaw = 0f;
+    this.basePitch = 0f;
+    this.dragYaw = 0f;
+    this.dragPitch = 0f;
+    this.zoom = 1f;
+    ApplyLayout();
   }
 
-  /// 改变画面中心在球面上的经纬度，纬度超出 ±75° 时截断
+  /// 直接设置布局基准的经纬度（纬度超出 ±75° 时截断）
   public void SetCenter(float yaw, float pitch) {
-    this.yaw = yaw;
-    this.pitch = Mathf.Clamp(pitch, -MAX_LATITUDE, MAX_LATITUDE);
-    Rebuild();
+    this.baseYaw = yaw;
+    this.basePitch = pitch;
+    ApplyLayout();
   }
 
-  /// 改变球面半径：弧长不变，因此张角随 1/R 变化
+  /// 改变球面半径
   public void SetRadius(float radius) {
     this.radius = Mathf.Clamp(radius, MIN_RADIUS, MAX_RADIUS);
     Rebuild();

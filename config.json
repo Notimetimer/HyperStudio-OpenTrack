@@ -13,8 +13,6 @@
   "SphereRadius": 1.0,
   "ScreenDiagonalFov": 43.0,
   "CameraFov": 20.0,
-  "CursorOffsetX": 0.0,
-  "CursorOffsetY": 0.0,
-  "CursorDotMode": false,
+  "ScreenGap": 0.5,
   "Monitors": []
 }

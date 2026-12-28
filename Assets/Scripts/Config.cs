@@ -27,9 +27,7 @@ public class Config {
   public float SphereRadius;
   public float ScreenDiagonalFov;
   public float CameraFov;
-  public float CursorOffsetX;
-  public float CursorOffsetY;
-  public bool CursorDotMode;
+  public float ScreenGap;
   public MonitorConfig[] Monitors;
 
   public static Config Load() {
@@ -52,6 +50,7 @@ public class Config {
       config.SphereRadius = 1f;
       config.ScreenDiagonalFov = 43f;
       config.CameraFov = 50f;
+      config.ScreenGap = 0.5f;
       config.Monitors = new MonitorConfig[0];
       changed = true;
     }
@@ -62,6 +61,7 @@ public class Config {
     if (config.SphereRadius <= 0) { config.SphereRadius = 1f; changed = true; }
     if (config.ScreenDiagonalFov <= 0) { config.ScreenDiagonalFov = 43f; changed = true; }
     if (config.CameraFov <= 0) { config.CameraFov = 50f; changed = true; }
+    if (config.ScreenGap < 0) { config.ScreenGap = 0.5f; changed = true; }
     if (changed) Save(config);
     return config;
   }

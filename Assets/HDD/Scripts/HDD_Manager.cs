@@ -35,14 +35,14 @@ namespace HyperDesktopDuplication {
       this.ready = true;
     }
 
-    public GameObject CreateMonitor(int id) {
+    public GameObject CreateMonitor(int id, float initYaw = 0f, float initPitch = 0f, float arcWidth = 0f, float arcHeight = 0f) {
       var info = this.Monitors[id];
       var width = info.Right - info.Left;
       var height = info.Bottom - info.Top;
       var monitor = Instantiate(monitorPrefab);
       monitor.transform.parent = this.transform;
       monitor.gameObject.name = $"Monitor {id}";
-      monitor.GetComponent<HDD_Monitor>().Setup(this.client, id, info, this.filenamePrefix);
+      monitor.GetComponent<HDD_Monitor>().Setup(this.client, id, info, this.filenamePrefix, initYaw, initPitch, arcWidth, arcHeight);
       return monitor;
     }
 

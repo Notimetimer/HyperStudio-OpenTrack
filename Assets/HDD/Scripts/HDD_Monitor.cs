@@ -52,7 +52,7 @@ namespace HyperDesktopDuplication {
     public int width => this.portrait ? this.info.Bottom - this.info.Top : this.info.Right - this.info.Left;
     public int height => this.portrait ? this.info.Right - this.info.Left : this.info.Bottom - this.info.Top;
 
-    public void Setup(Shremdup.Shremdup.ShremdupClient client, int id, Shremdup.DisplayInfo info, string filenamePrefix) {
+    public void Setup(Shremdup.Shremdup.ShremdupClient client, int id, Shremdup.DisplayInfo info, string filenamePrefix, float initYaw = 0f, float initPitch = 0f, float arcWidthOverride = 0f, float arcHeightOverride = 0f) {
       this.client = client;
       this.id = id;
       this.filename = $"{filenamePrefix}-{id}";
@@ -62,6 +62,10 @@ namespace HyperDesktopDuplication {
 
       this.mouse = this.transform.Find("MouseRenderer");
       this.mouseMaterial = this.mouse.GetComponent<Renderer>().material;
+      // 收到真实光标形状前，材质没有贴图、四边形还是默认 1 米大小，先隐藏并给一个保守尺寸
+      this.mousePixelSize = new Vector2(32f, 32f);
+      this.mouse.localScale = new Vector3(0.01f, 0.01f, 1f);
+      this.mouse.gameObject.SetActive(false);
       this.desktopRenderer = this.GetComponentInChildren<DesktopRenderer>();
 
       this.bufSize = this.pixelWidth * this.pixelHeight * 4; // 4 for BGRA32
@@ -83,9 +87,17 @@ namespace HyperDesktopDuplication {
       var aspect = (float)this.width / Mathf.Max(1, this.height);
       var diagonal = radius * fov * Mathf.Deg2Rad;
       var arcWidth = diagonal / Mathf.Sqrt(1f + 1f / (aspect * aspect));
+      var arcHeight = arcWidth / aspect;
+      // 多屏时由布局逐屏算出弧长（已含屏幕间隙），单屏时沿用 43° 对角设定
+      if (arcWidthOverride > 0f && arcHeightOverride > 0f) {
+        arcWidth = arcWidthOverride;
+        arcHeight = arcHeightOverride;
+      }
       var sphereCenter = Camera.main != null ? Camera.main.transform.position : Vector3.zero;
       this.screen = this.desktopRenderer.gameObject.AddComponent<SphereScreen>();
-      this.screen.Initialize(sphereCenter, radius, arcWidth, arcWidth / aspect, this.rotation * 90 - 90);
+      this.screen.Initialize(sphereCenter, radius, arcWidth, arcHeight, this.rotation * 90 - 90);
+      // 按系统布局算出的初始方位与尺寸（纬度在布局应用时裁剪到 ±75°）
+      this.screen.SetLayout(initYaw, initPitch, arcWidth, arcHeight);
 
       // 球面模式下不再使用平面碰撞体（鼠标拾取改为射线与球面片求交）
       var box = this.desktopRenderer.GetComponent<Collider>();
@@ -250,9 +262,12 @@ namespace HyperDesktopDuplication {
 
     /// 把光标像素尺寸换算成球面上的实际尺寸
     void SetMouseScale(float pixelWidth, float pixelHeight) {
+      // 虚拟显示器可能上报异常的光标形状尺寸，限制在合理范围，避免放大成一片白
+      pixelWidth = Mathf.Clamp(pixelWidth, 1f, 256f);
+      pixelHeight = Mathf.Clamp(pixelHeight, 1f, 256f);
       this.mousePixelSize = new Vector2(pixelWidth, pixelHeight);
       var metersPerPixel = this.screen != null
-        ? this.screen.arcWidth / Mathf.Max(1, this.pixelWidth)
+        ? Mathf.Min(this.screen.arcWidth, this.screen.arcHeight * 8f) / Mathf.Max(1, this.pixelWidth)
         : 0.01f;
       this.mouse.transform.localScale = new Vector3(pixelWidth * metersPerPixel, pixelHeight * metersPerPixel, 1);
     }
@@ -260,58 +275,8 @@ namespace HyperDesktopDuplication {
     void Update() {
       // call take capture in Update to control the request interval
       if (this.state == State.TakeCaptureDone && this.desktopRenderer.visible) this.TakeCapture();
-      UpdateMouseFromSystem();
-    }
-
-    /// 直接用系统光标坐标与热点决定虚拟光标位置，并贴合球面
-    void UpdateMouseFromSystem() {
-      if (this.screen == null || this.mouse == null) return;
-
-      Win32.POINT p;
-      int hx, hy;
-      if (!Win32.TryGetCursorInfo(out p, out hx, out hy)) return;
-
-      var localX = p.x - this.info.Left;
-      var localY = p.y - this.info.Top;
-      var inside = localX >= 0 && localX < this.pixelWidth && localY >= 0 && localY < this.pixelHeight;
-      this.mouse.gameObject.SetActive(inside);
-      if (!inside) return;
-
-      // 让光标热点落在指针处：四边形以中心为原点，需补偿 (半个尺寸 - 热点)
-      // 额外的 CursorOffsetX/Y 用于修正固定的像素级偏差
-      var offsetX = Config.instance.CursorOffsetX;
-      var offsetY = Config.instance.CursorOffsetY;
-      var metersPerPixel = this.screen.arcWidth / Mathf.Max(1, this.pixelWidth);
-
-      float u, v;
-      if (Config.instance.CursorDotMode) {
-        // 点模式：不加任何锚点补偿，直接画一个小方块验证映射本身
-        u = localX / (float)Mathf.Max(1, this.pixelWidth);
-        v = 1f - localY / (float)Mathf.Max(1, this.pixelHeight);
-        this.mouse.transform.localScale = Vector3.one * (40f * metersPerPixel);
-        if (this.dotTexture == null) {
-          this.dotTexture = new Texture2D(1, 1, TextureFormat.ARGB32, false);
-          this.dotTexture.SetPixel(0, 0, Color.white);
-          this.dotTexture.Apply();
-          Logger.Log($"[Cursor] dot mode active, size=40px ({40f * metersPerPixel:F4}m)");
-        }
-        this.mouseMaterial.mainTexture = this.dotTexture;
-        this.mouseMaterial.color = Color.magenta;
-      } else {
-        u = (localX - hx + this.mousePixelSize.x / 2f + offsetX) / Mathf.Max(1, this.pixelWidth);
-        v = 1f - (localY - hy + this.mousePixelSize.y / 2f + offsetY) / Mathf.Max(1, this.pixelHeight);
-        this.mouseMaterial.color = Color.white;
-      }
-      u = Mathf.Clamp01(u);
-      v = Mathf.Clamp01(v);
-
-      var dir = this.screen.DirectionAt(u, v);
-      this.mouse.position = this.screen.sphereCenter + dir * (this.screen.radius * 0.997f);
-      this.mouse.rotation = Quaternion.LookRotation(dir);
-
-      if (Config.instance.CursorDotMode && (++this.diagFrames % 60 == 0)) {
-        Logger.Log($"[CursorDbg] p=({p.x},{p.y}) hotspot=({hx},{hy}) info=({this.info.Left},{this.info.Top}) size={this.pixelWidth}x{this.pixelHeight} local=({localX},{localY}) uv=({u:F3},{v:F3}) active={this.mouse.gameObject.activeSelf}");
-      }
+      // 光标不再自绘：改由外部叠加层（cursor_overlay.py）把光标画进桌面像素，
+      // 物理屏与虚拟屏的光标都随画面一起被录制，球面画面里也不会出现两个光标
     }
 
     public void DestroyMonitor() {

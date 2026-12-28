@@ -44,9 +44,9 @@ public class MonitorControl : CBC {
         if (delta.sqrMagnitude > 0f) {
           var wAng = (screen.arcWidth / screen.radius) * Mathf.Rad2Deg;
           var hAng = (screen.arcHeight / screen.radius) * Mathf.Rad2Deg;
-          screen.SetCenter(
-            screen.yaw + delta.x * (wAng / Mathf.Max(1, Screen.width)),
-            screen.pitch - delta.y * (hAng / Mathf.Max(1, Screen.height))
+          MonitorManager.OffsetLayout(
+            delta.x * (wAng / Mathf.Max(1, Screen.width)),
+            -delta.y * (hAng / Mathf.Max(1, Screen.height))
           );
         }
       } else {
@@ -59,36 +59,25 @@ public class MonitorControl : CBC {
         var scroll = Input.GetAxis("Mouse ScrollWheel");
         var ctrl = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
         var camera = Camera.main;
-        if (ctrl && camera != null) {
-          // ctrl + 滚轮调整相机视场角：向上变长焦（视野变窄），向下变广角
-          if (Mathf.Abs(scroll) > 0.0001f) {
+        if (ctrl) {
+          // ctrl + 滚轮调节球面半径：向上缩小半径（画面变大），向下增大半径
+          if (Mathf.Abs(scroll) > 0.0001f) MonitorManager.SetLayoutZoom(screen.zoom * (1f + scroll * 0.5f));
+          if (Input.GetKeyDown(KeyCode.PageUp)) MonitorManager.SetLayoutZoom(screen.zoom * 1.05f);
+          if (Input.GetKeyDown(KeyCode.PageDown)) MonitorManager.SetLayoutZoom(screen.zoom / 1.05f);
+        } else {
+          // 滚轮调节相机视场角：向上变长焦（视场角变小），向下变广角
+          if (Mathf.Abs(scroll) > 0.0001f && camera != null) {
             camera.fieldOfView = Mathf.Clamp(camera.fieldOfView * (1f - scroll * 0.5f), 10f, 120f);
           }
           // 键盘兜底（滚轮事件到不了窗口时使用）
-          if (Input.GetKeyDown(KeyCode.PageUp)) camera.fieldOfView = Mathf.Clamp(camera.fieldOfView * 0.95f, 10f, 120f);
-          if (Input.GetKeyDown(KeyCode.PageDown)) camera.fieldOfView = Mathf.Clamp(camera.fieldOfView / 0.95f, 10f, 120f);
-        } else {
-          if (Mathf.Abs(scroll) > 0.0001f) screen.SetRadius(screen.radius * (1f - scroll * 0.5f));
-
-          // 键盘兜底：滚动/缩放
-          if (Input.GetKeyDown(KeyCode.PageUp)) screen.SetRadius(screen.radius * 0.95f);
-          if (Input.GetKeyDown(KeyCode.PageDown)) screen.SetRadius(screen.radius / 0.95f);
+          if (Input.GetKeyDown(KeyCode.PageUp) && camera != null) camera.fieldOfView = Mathf.Clamp(camera.fieldOfView * 0.95f, 10f, 120f);
+          if (Input.GetKeyDown(KeyCode.PageDown) && camera != null) camera.fieldOfView = Mathf.Clamp(camera.fieldOfView / 0.95f, 10f, 120f);
         }
 
-        // ctrl + R to reset：回到正前方、默认半径、默认视场角
+        // ctrl + R to reset：回到布局初始方位、默认缩放、默认视场角
         if (ctrl && Input.GetKeyDown(KeyCode.R)) {
-          screen.SetCenter(0f, 0f);
-          screen.SetRadius(Config.instance.SphereRadius > 0 ? Config.instance.SphereRadius : 2f);
+          MonitorManager.ResetLayout();
           if (camera != null) camera.fieldOfView = initialFov;
-        }
-
-        // press backspace to delete the object
-        if (Input.GetKeyDown(KeyCode.Backspace)) {
-          var monitor = this.GetComponent<HDD_Monitor>();
-          var id = monitor.id;
-          monitor.DestroyMonitor();
-          Destroy(this.gameObject);
-          eb.Invoke("tip", "Remove Screen: " + id);
         }
       }
     });
