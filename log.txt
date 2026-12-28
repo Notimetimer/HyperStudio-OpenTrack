@@ -10303,3 +10303,175 @@ UnityEngine.UnitySynchronizationContext.ExecuteTasks () (at <8f08a9c50e754d68a8c
   at HyperDesktopDuplication.HDD_Monitor.TakeCapture () [0x0009b] in <10456d351a1c4bccb677a84e9afa2615>:0 
 [2026/12/28 0:00:54] [Log]: HyperDesktopDuplication: display 0: TakeCapture failed: Grpc.Core.RpcException: Status(StatusCode="Unavailable", Detail="failed to connect to all addresses", DebugException="Grpc.Core.Internal.CoreErrorDetailException: {"created":"@1798387254.856000000","description":"Failed to pick subchannel","file":"..\..\..\src\core\ext\filters\client_channel\client_channel.cc","file_line":3218,"referenced_errors":[{"created":"@1798387254.856000000","description":"failed to connect to all addresses","file":"..\..\..\src\core\lib\transport\error_utils.cc","file_line":165,"grpc_status":14}]}")
   at HyperDesktopDuplication.HDD_Monitor.TakeCapture () [0x0009b] in <10456d351a1c4bccb677a84e9afa2615>:0 
+[2026/12/28 13:06:16] [Log]: [Display] #0 \\.\DISPLAY1 primary=True rect=(0,0)-(1920,1080)
+[2026/12/28 13:06:16] [Log]: [Display] output display #0 \\.\DISPLAY1 primary=True rect=(0,0)-(1920,1080), borderless fullscreen
+[2026/12/28 13:06:17] [Log]: HyperDesktopDuplication: filenamePrefix: Global\HDD-639340599771304507
+[2026/12/28 13:06:17] [Log]: [OpenTrack] listening on 127.0.0.1:4242
+[2026/12/28 13:06:17] [Log]: [OpenTrack] receiving pose: position=(0.00, 0.00, 0.00) rotation=(2.99, 17.45, 14.07)
+[2026/12/28 13:06:19] [Log]: HyperDesktopDuplication: display 0: 1920x1080, name=\\.\DISPLAY1, primary=True
+[2026/12/28 13:06:19] [Log]: HyperDesktopDuplication: display 0: skipped, it is the output display
+[2026/12/28 13:16:42] [Log]: [Display] #0 \\.\DISPLAY1 primary=True rect=(0,0)-(1920,1080)
+[2026/12/28 13:16:42] [Log]: [Display] #1 \\.\DISPLAY76 primary=False rect=(1920,0)-(4592,1200)
+[2026/12/28 13:16:42] [Log]: [Display] output display #1 \\.\DISPLAY76 primary=False rect=(1920,0)-(4592,1200), borderless fullscreen
+[2026/12/28 13:16:42] [Log]: HyperDesktopDuplication: filenamePrefix: Global\HDD-639340606026272525
+[2026/12/28 13:16:43] [Log]: [OpenTrack] listening on 127.0.0.1:4242
+[2026/12/28 13:16:43] [Log]: [OpenTrack] receiving pose: position=(0.00, 0.00, 0.00) rotation=(15.45, 26.08, 354.63)
+[2026/12/28 13:16:45] [Log]: HyperDesktopDuplication: display 0: 1920x1080, name=\\.\DISPLAY1, primary=True
+[2026/12/28 13:16:45] [Log]: HyperDesktopDuplication: display 1: 2672x1200, name=\\.\DISPLAY76, primary=False
+[2026/12/28 13:16:45] [Log]: HyperDesktopDuplication: display 1: skipped, it is the output display
+[2026/12/28 13:16:45] [Log]: HyperDesktopDuplication: display 0: texture created with size: 1920x1080
+[2026/12/28 13:21:55] [Log]: [Display] #0 \\.\DISPLAY1 primary=True rect=(0,0)-(1920,1080)
+[2026/12/28 13:21:55] [Log]: [Display] #1 \\.\DISPLAY76 primary=False rect=(-350,1080)-(2322,2280)
+[2026/12/28 13:21:55] [Log]: [Display] #2 \\.\DISPLAY2 primary=False rect=(3,-1080)-(1923,0)
+[2026/12/28 13:21:55] [Log]: [Display] output display #0 \\.\DISPLAY1 primary=True rect=(0,0)-(1920,1080), borderless fullscreen
+[2026/12/28 13:21:55] [Log]: HyperDesktopDuplication: filenamePrefix: Global\HDD-639340609154641413
+[2026/12/28 13:21:56] [Log]: [OpenTrack] listening on 127.0.0.1:4242
+[2026/12/28 13:21:56] [Log]: [OpenTrack] receiving pose: position=(0.00, 0.00, 0.00) rotation=(10.07, 359.70, 1.22)
+[2026/12/28 13:21:58] [Log]: HyperDesktopDuplication: display 0: 1920x1080, name=\\.\DISPLAY1, primary=True
+[2026/12/28 13:21:58] [Log]: HyperDesktopDuplication: display 1: 1920x1080, name=\\.\DISPLAY2, primary=False
+[2026/12/28 13:21:58] [Log]: HyperDesktopDuplication: display 2: 2672x1200, name=\\.\DISPLAY76, primary=False
+[2026/12/28 13:21:58] [Log]: HyperDesktopDuplication: display 0: skipped, it is the output display
+[2026/12/28 13:21:58] [Log]: HyperDesktopDuplication: display 1: texture created with size: 1920x1080
+[2026/12/28 13:21:58] [Log]: HyperDesktopDuplication: display 2: texture created with size: 2672x1200
+[2026/12/28 13:22:02] [Log]: [Display] switched output display to #1 \\.\DISPLAY76 primary=False rect=(-350,1080)-(2322,2280)
+[2026/12/28 13:22:02] [Log]: HyperDesktopDuplication: display 1: capture deleted
+[2026/12/28 13:22:02] [Log]: HyperDesktopDuplication: display 2: capture deleted
+[2026/12/28 13:22:02] [Log]: HyperDesktopDuplication: display 2: skipped, it is the output display
+[2026/12/28 13:22:02] [Log]: HyperDesktopDuplication: display 0: texture created with size: 1920x1080
+[2026/12/28 13:22:02] [Log]: HyperDesktopDuplication: display 1: texture created with size: 1920x1080
+[2026/12/28 13:22:03] [Log]: [Display] switched output display to #2 \\.\DISPLAY2 primary=False rect=(3,-1080)-(1923,0)
+[2026/12/28 13:22:03] [Log]: HyperDesktopDuplication: display 0: capture deleted
+[2026/12/28 13:22:03] [Log]: HyperDesktopDuplication: display 1: capture deleted
+[2026/12/28 13:22:03] [Log]: HyperDesktopDuplication: display 1: skipped, it is the output display
+[2026/12/28 13:22:03] [Log]: HyperDesktopDuplication: display 0: texture created with size: 1920x1080
+[2026/12/28 13:22:03] [Log]: HyperDesktopDuplication: display 2: texture created with size: 2672x1200
+[2026/12/28 14:37:09] [Log]: [Display] #0 \\.\DISPLAY1 primary=True rect=(0,0)-(1920,1080)
+[2026/12/28 14:37:09] [Log]: [Display] #1 \\.\DISPLAY2 primary=False rect=(2,-1080)-(1922,0)
+[2026/12/28 14:37:09] [Log]: [Display] #2 \\.\DISPLAY76 primary=False rect=(-367,1080)-(2305,2280)
+[2026/12/28 14:37:09] [Log]: [Display] output display #0 \\.\DISPLAY1 primary=True rect=(0,0)-(1920,1080), borderless fullscreen
+[2026/12/28 14:37:09] [Log]: HyperDesktopDuplication: filenamePrefix: Global\HDD-639340654293794342
+[2026/12/28 14:37:09] [Log]: [OpenTrack] listening on 127.0.0.1:4242
+[2026/12/28 14:37:10] [Log]: [OpenTrack] receiving pose: position=(0.00, 0.00, 0.00) rotation=(6.04, 357.78, 353.61)
+[2026/12/28 14:37:12] [Log]: HyperDesktopDuplication: display 0: 1920x1080, name=\\.\DISPLAY1, primary=True
+[2026/12/28 14:37:12] [Log]: HyperDesktopDuplication: display 1: 1920x1080, name=\\.\DISPLAY2, primary=False
+[2026/12/28 14:37:12] [Log]: HyperDesktopDuplication: display 2: 2672x1200, name=\\.\DISPLAY76, primary=False
+[2026/12/28 14:37:12] [Log]: HyperDesktopDuplication: display 0: skipped, it is the output display
+[2026/12/28 14:37:12] [Log]: HyperDesktopDuplication: display 1: texture created with size: 1920x1080
+[2026/12/28 14:37:12] [Log]: HyperDesktopDuplication: display 2: texture created with size: 2672x1200
+[2026/12/28 14:37:23] [Log]: [Display] switched output display to #1 \\.\DISPLAY2 primary=False rect=(2,-1080)-(1922,0)
+[2026/12/28 14:37:23] [Log]: HyperDesktopDuplication: display 1: capture deleted
+[2026/12/28 14:37:23] [Log]: HyperDesktopDuplication: display 2: capture deleted
+[2026/12/28 14:37:23] [Log]: HyperDesktopDuplication: display 1: skipped, it is the output display
+[2026/12/28 14:37:23] [Log]: HyperDesktopDuplication: display 0: texture created with size: 1920x1080
+[2026/12/28 14:37:23] [Log]: HyperDesktopDuplication: display 2: texture created with size: 2672x1200
+[2026/12/28 14:37:26] [Log]: [Display] switched output display to #0 \\.\DISPLAY1 primary=True rect=(0,0)-(1920,1080)
+[2026/12/28 14:37:26] [Log]: HyperDesktopDuplication: display 0: capture deleted
+[2026/12/28 14:37:26] [Log]: HyperDesktopDuplication: display 2: capture deleted
+[2026/12/28 14:37:26] [Log]: HyperDesktopDuplication: display 0: skipped, it is the output display
+[2026/12/28 14:37:26] [Log]: HyperDesktopDuplication: display 1: texture created with size: 1920x1080
+[2026/12/28 14:37:26] [Log]: HyperDesktopDuplication: display 2: texture created with size: 2672x1200
+[2026/12/28 14:37:27] [Log]: [Display] switched output display to #2 \\.\DISPLAY76 primary=False rect=(-367,1080)-(2305,2280)
+[2026/12/28 14:37:27] [Log]: HyperDesktopDuplication: display 1: capture deleted
+[2026/12/28 14:37:27] [Log]: HyperDesktopDuplication: display 2: capture deleted
+[2026/12/28 14:37:27] [Log]: HyperDesktopDuplication: display 2: skipped, it is the output display
+[2026/12/28 14:37:27] [Log]: HyperDesktopDuplication: display 0: texture created with size: 1920x1080
+[2026/12/28 14:37:27] [Log]: HyperDesktopDuplication: display 1: texture created with size: 1920x1080
+[2026/12/28 14:37:28] [Log]: [Display] switched output display to #0 \\.\DISPLAY1 primary=True rect=(0,0)-(1920,1080)
+[2026/12/28 14:37:28] [Log]: HyperDesktopDuplication: display 0: capture deleted
+[2026/12/28 14:37:28] [Log]: HyperDesktopDuplication: display 1: capture deleted
+[2026/12/28 14:37:28] [Log]: HyperDesktopDuplication: display 0: skipped, it is the output display
+[2026/12/28 14:37:28] [Log]: HyperDesktopDuplication: display 1: texture created with size: 1920x1080
+[2026/12/28 14:37:28] [Log]: HyperDesktopDuplication: display 2: texture created with size: 2672x1200
+[2026/12/28 14:37:30] [Log]: [Display] switched output display to #1 \\.\DISPLAY2 primary=False rect=(2,-1080)-(1922,0)
+[2026/12/28 14:37:30] [Log]: HyperDesktopDuplication: display 1: capture deleted
+[2026/12/28 14:37:30] [Log]: HyperDesktopDuplication: display 2: capture deleted
+[2026/12/28 14:37:30] [Log]: HyperDesktopDuplication: display 1: skipped, it is the output display
+[2026/12/28 14:37:30] [Log]: HyperDesktopDuplication: display 0: texture created with size: 1920x1080
+[2026/12/28 14:37:30] [Log]: HyperDesktopDuplication: display 2: texture created with size: 2672x1200
+[2026/12/28 14:45:11] [Log]: [Display] #0 \\.\DISPLAY1 primary=True rect=(0,0)-(1920,1080)
+[2026/12/28 14:45:11] [Log]: [Display] #1 \\.\DISPLAY2 primary=False rect=(2,-1080)-(1922,0)
+[2026/12/28 14:45:11] [Log]: [Display] #2 \\.\DISPLAY76 primary=False rect=(-367,1080)-(2305,2280)
+[2026/12/28 14:45:11] [Log]: [Display] output display #0 \\.\DISPLAY1 primary=True rect=(0,0)-(1920,1080), borderless fullscreen
+[2026/12/28 14:45:11] [Log]: HyperDesktopDuplication: filenamePrefix: Global\HDD-639340659114978568
+[2026/12/28 14:45:12] [Log]: [OpenTrack] listening on 127.0.0.1:4242
+[2026/12/28 14:45:14] [Log]: HyperDesktopDuplication: display 0: 1920x1080, name=\\.\DISPLAY1, primary=True
+[2026/12/28 14:45:14] [Log]: HyperDesktopDuplication: display 1: 1920x1080, name=\\.\DISPLAY2, primary=False
+[2026/12/28 14:45:14] [Log]: HyperDesktopDuplication: display 2: 2672x1200, name=\\.\DISPLAY76, primary=False
+[2026/12/28 14:45:14] [Log]: HyperDesktopDuplication: display 0: skipped, it is the output display
+[2026/12/28 14:45:14] [Log]: HyperDesktopDuplication: [Layout] display 1 rect=(2,-1080)-(1922,0) pixels=1920x1080 yaw=-0.14 pitch=22.25
+[2026/12/28 14:45:14] [Log]: HyperDesktopDuplication: display 1: texture created with size: 1920x1080
+[2026/12/28 14:45:14] [Log]: HyperDesktopDuplication: [Layout] display 2 rect=(-367,1080)-(2305,2280) pixels=2672x1200 yaw=0.00 pitch=-21.08
+[2026/12/28 14:45:14] [Log]: HyperDesktopDuplication: display 2: texture created with size: 2672x1200
+[2026/12/28 14:45:21] [Log]: [Display] switched output display to #2 \\.\DISPLAY76 primary=False rect=(-367,1080)-(2305,2280)
+[2026/12/28 14:45:21] [Log]: HyperDesktopDuplication: display 1: capture deleted
+[2026/12/28 14:45:21] [Log]: HyperDesktopDuplication: display 2: capture deleted
+[2026/12/28 14:45:21] [Log]: HyperDesktopDuplication: display 2: skipped, it is the output display
+[2026/12/28 14:45:21] [Log]: HyperDesktopDuplication: [Layout] display 0 rect=(0,0)-(1920,1080) pixels=1920x1080 yaw=-0.02 pitch=-10.54
+[2026/12/28 14:45:21] [Log]: HyperDesktopDuplication: display 0: texture created with size: 1920x1080
+[2026/12/28 14:45:21] [Log]: HyperDesktopDuplication: [Layout] display 1 rect=(2,-1080)-(1922,0) pixels=1920x1080 yaw=0.02 pitch=10.54
+[2026/12/28 14:45:21] [Log]: HyperDesktopDuplication: display 1: texture created with size: 1920x1080
+[2026/12/28 14:45:22] [Log]: [Display] switched output display to #1 \\.\DISPLAY2 primary=False rect=(2,-1080)-(1922,0)
+[2026/12/28 14:45:22] [Log]: HyperDesktopDuplication: display 0: capture deleted
+[2026/12/28 14:45:22] [Log]: HyperDesktopDuplication: display 1: capture deleted
+[2026/12/28 14:45:22] [Log]: HyperDesktopDuplication: display 1: skipped, it is the output display
+[2026/12/28 14:45:22] [Log]: HyperDesktopDuplication: [Layout] display 0 rect=(0,0)-(1920,1080) pixels=1920x1080 yaw=-0.18 pitch=11.71
+[2026/12/28 14:45:22] [Log]: HyperDesktopDuplication: display 0: texture created with size: 1920x1080
+[2026/12/28 14:45:22] [Log]: HyperDesktopDuplication: [Layout] display 2 rect=(-367,1080)-(2305,2280) pixels=2672x1200 yaw=0.00 pitch=-10.54
+[2026/12/28 14:45:22] [Log]: HyperDesktopDuplication: display 2: texture created with size: 2672x1200
+[2026/12/28 14:45:43] [Log]: [OpenTrack] receiving pose: position=(0.00, 0.00, 0.00) rotation=(0.59, 0.51, 359.66)
+[2026/12/28 14:49:03] [Log]: [Display] #0 \\.\DISPLAY1 primary=True rect=(0,0)-(1920,1080)
+[2026/12/28 14:49:03] [Log]: [Display] #1 \\.\DISPLAY2 primary=False rect=(2,-1080)-(1922,0)
+[2026/12/28 14:49:03] [Log]: [Display] #2 \\.\DISPLAY76 primary=False rect=(-367,1080)-(2305,2280)
+[2026/12/28 14:49:03] [Log]: [Display] output display #0 \\.\DISPLAY1 primary=True rect=(0,0)-(1920,1080), borderless fullscreen
+[2026/12/28 14:49:03] [Log]: HyperDesktopDuplication: filenamePrefix: Global\HDD-639340661435275494
+[2026/12/28 14:49:04] [Log]: [OpenTrack] listening on 127.0.0.1:4242
+[2026/12/28 14:49:04] [Log]: [OpenTrack] receiving pose: position=(0.00, 0.00, 0.00) rotation=(0.29, 358.09, 1.81)
+[2026/12/28 14:49:06] [Log]: HyperDesktopDuplication: display 0: 1920x1080, name=\\.\DISPLAY1, primary=True
+[2026/12/28 14:49:06] [Log]: HyperDesktopDuplication: display 1: 1920x1080, name=\\.\DISPLAY2, primary=False
+[2026/12/28 14:49:06] [Log]: HyperDesktopDuplication: display 2: 2672x1200, name=\\.\DISPLAY76, primary=False
+[2026/12/28 14:49:06] [Log]: HyperDesktopDuplication: display 0: skipped, it is the output display
+[2026/12/28 14:49:06] [Log]: HyperDesktopDuplication: display 1: texture created with size: 1920x1080
+[2026/12/28 14:49:06] [Log]: HyperDesktopDuplication: display 2: texture created with size: 2672x1200
+[2026/12/28 14:49:09] [Log]: [Display] switched output display to #2 \\.\DISPLAY76 primary=False rect=(-367,1080)-(2305,2280)
+[2026/12/28 14:49:09] [Log]: HyperDesktopDuplication: display 1: capture deleted
+[2026/12/28 14:49:09] [Log]: HyperDesktopDuplication: display 2: capture deleted
+[2026/12/28 14:49:09] [Log]: HyperDesktopDuplication: display 0: texture created with size: 1920x1080
+[2026/12/28 14:49:09] [Log]: HyperDesktopDuplication: display 1: texture created with size: 1920x1080
+[2026/12/28 14:49:09] [Log]: HyperDesktopDuplication: display 2: skipped, it is the output display
+[2026/12/28 14:49:10] [Log]: [Display] switched output display to #1 \\.\DISPLAY2 primary=False rect=(2,-1080)-(1922,0)
+[2026/12/28 14:49:10] [Log]: HyperDesktopDuplication: display 0: capture deleted
+[2026/12/28 14:49:10] [Log]: HyperDesktopDuplication: display 1: capture deleted
+[2026/12/28 14:49:10] [Log]: HyperDesktopDuplication: display 0: texture created with size: 1920x1080
+[2026/12/28 14:49:10] [Log]: HyperDesktopDuplication: display 1: skipped, it is the output display
+[2026/12/28 14:49:10] [Log]: HyperDesktopDuplication: display 2: texture created with size: 2672x1200
+[2026/12/28 14:56:10] [Log]: [Display] #0 \\.\DISPLAY1 primary=True rect=(0,0)-(1920,1080)
+[2026/12/28 14:56:10] [Log]: [Display] #1 \\.\DISPLAY2 primary=False rect=(0,-1080)-(1920,0)
+[2026/12/28 14:56:10] [Log]: [Display] output display #1 \\.\DISPLAY2 primary=False rect=(0,-1080)-(1920,0), borderless fullscreen
+[2026/12/28 14:56:10] [Log]: HyperDesktopDuplication: filenamePrefix: Global\HDD-639340665709637633
+[2026/12/28 14:56:11] [Log]: [OpenTrack] listening on 127.0.0.1:4242
+[2026/12/28 14:56:11] [Log]: [OpenTrack] receiving pose: position=(0.00, 0.00, 0.00) rotation=(61.91, 341.17, 326.22)
+[2026/12/28 14:56:13] [Log]: HyperDesktopDuplication: display 0: 1920x1080, name=\\.\DISPLAY1, primary=True
+[2026/12/28 14:56:13] [Log]: HyperDesktopDuplication: display 1: 1920x1080, name=\\.\DISPLAY2, primary=False
+[2026/12/28 14:56:13] [Log]: HyperDesktopDuplication: display 0: texture created with size: 1920x1080
+[2026/12/28 14:56:13] [Log]: HyperDesktopDuplication: [Cursor] display 0 physical=(0,0)-(1920,1080) shremdup=(0,0)-(1920,1080) pixels=1920x1080
+[2026/12/28 14:56:13] [Log]: HyperDesktopDuplication: display 1: skipped, it is the output display
+[2026/12/28 14:59:39] [Log]: [Display] output monitor rect=(0,0)-(1920,1080)
+[2026/12/28 14:59:44] [Log]: HyperDesktopDuplication: display 0: delete capture failed: Grpc.Core.RpcException: Status(StatusCode="Unavailable", Detail="failed to connect to all addresses", DebugException="Grpc.Core.Internal.CoreErrorDetailException: {"created":"@1798441184.022000000","description":"Failed to pick subchannel","file":"..\..\..\src\core\ext\filters\client_channel\client_channel.cc","file_line":3218,"referenced_errors":[{"created":"@1798441184.022000000","description":"failed to connect to all addresses","file":"..\..\..\src\core\lib\transport\error_utils.cc","file_line":165,"grpc_status":14}]}")
+  at Grpc.Core.Internal.AsyncCall`2[TRequest,TResponse].UnaryCall (TRequest msg) [0x001dd] in <248888838d804aff8f9801bbece4b92c>:0 
+  at Grpc.Core.Calls.BlockingUnaryCall[TRequest,TResponse] (Grpc.Core.CallInvocationDetails`2[TRequest,TResponse] call, TRequest req) [0x00006] in <248888838d804aff8f9801bbece4b92c>:0 
+  at Grpc.Core.DefaultCallInvoker.BlockingUnaryCall[TRequest,TResponse] (Grpc.Core.Method`2[TRequest,TResponse] method, System.String host, Grpc.Core.CallOptions options, TRequest request) [0x00009] in <248888838d804aff8f9801bbece4b92c>:0 
+  at Grpc.Core.Interceptors.InterceptingCallInvoker.<BlockingUnaryCall>b__3_0[TRequest,TResponse] (TRequest req, Grpc.Core.Interceptors.ClientInterceptorContext`2[TRequest,TResponse] ctx) [0x0001b] in <dcef30f8ef9c4725a1e58684bb2281b8>:0 
+  at Grpc.Core.ClientBase+ClientBaseConfiguration+ClientBaseConfigurationInterceptor.BlockingUnaryCall[TRequest,TResponse] (TRequest request, Grpc.Core.Interceptors.ClientInterceptorContext`2[TRequest,TResponse] context, Grpc.Core.Interceptors.Interceptor+BlockingUnaryCallContinuation`2[TRequest,TResponse] continuation) [0x00009] in <dcef30f8ef9c4725a1e58684bb2281b8>:0 
+  at Grpc.Core.Interceptors.InterceptingCallInvoker.BlockingUnaryCall[TRequest,TResponse] (Grpc.Core.Method`2[TRequest,TResponse] method, System.String host, Grpc.Core.CallOptions options, TRequest request) [0x00010] in <dcef30f8ef9c4725a1e58684bb2281b8>:0 
+  at Shremdup.Shremdup+ShremdupClient.DeleteCapture (Shremdup.DeleteCaptureRequest request, Grpc.Core.CallOptions options) [0x00006] in <0a48ac138ab849cab8c3478a16011e0a>:0 
+  at Shremdup.Shremdup+ShremdupClient.DeleteCapture (Shremdup.DeleteCaptureRequest request, Grpc.Core.Metadata headers, System.Nullable`1[T] deadline, System.Threading.CancellationToken cancellationToken) [0x0000e] in <0a48ac138ab849cab8c3478a16011e0a>:0 
+  at HyperDesktopDuplication.HDD_Monitor.DestroyMonitor () [0x000bf] in <0a48ac138ab849cab8c3478a16011e0a>:0 
+[2026/12/28 14:59:44] [Log]: HyperDesktopDuplication: display 0: skipped, it is the output display
+[2026/12/28 14:59:44] [Log]: HyperDesktopDuplication: display 1: texture created with size: 1920x1080
+[2026/12/28 14:59:48] [Exception]: RpcException: Status(StatusCode="Unavailable", Detail="failed to connect to all addresses", DebugException="Grpc.Core.Internal.CoreErrorDetailException: {"created":"@1798441188.103000000","description":"Failed to pick subchannel","file":"..\..\..\src\core\ext\filters\client_channel\client_channel.cc","file_line":3218,"referenced_errors":[{"created":"@1798441188.103000000","description":"failed to connect to all addresses","file":"..\..\..\src\core\lib\transport\error_utils.cc","file_line":165,"grpc_status":14}]}")
+HyperDesktopDuplication.HDD_Monitor.CreateCapture () (at <0a48ac138ab849cab8c3478a16011e0a>:0)
+System.Runtime.CompilerServices.AsyncMethodBuilderCore+<>c.<ThrowAsync>b__7_0 (System.Object state) (at <d6232873609549b8a045fa15811a5bd3>:0)
+UnityEngine.UnitySynchronizationContext+WorkRequest.Invoke () (at <8f08a9c50e754d68a8ccfbcabab6a3af>:0)
+UnityEngine.UnitySynchronizationContext.Exec () (at <8f08a9c50e754d68a8ccfbcabab6a3af>:0)
+UnityEngine.UnitySynchronizationContext.ExecuteTasks () (at <8f08a9c50e754d68a8ccfbcabab6a3af>:0)
+
