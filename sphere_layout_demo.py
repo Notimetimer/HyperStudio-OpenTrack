@@ -31,6 +31,7 @@ R0 = 1.0               # 参考半径（米）
 MIN_R = 0.1
 MAX_R = 10.0
 MAX_LAT = 75.0         # 纬度裁剪范围
+SCREEN_GAP = 0.5       # 相邻屏幕之间预留的间隔（度）
 COLORS = ["#4e79a7", "#f28e2b", "#e15759", "#76b7b2", "#59a14f", "#edc948", "#b07aa1", "#ff9da7"]
 
 
@@ -168,10 +169,14 @@ class Demo:
             h = (m["bottom"] - m["top"]) * mpp
             lon = (cx - cx_layout) * mpp + self.layout_offset[0]
             lat = (cy_layout - cy) * mpp + self.layout_offset[1]
-            lat0 = max(lat - h * 0.5, -MAX_LAT)
-            lat1 = min(lat + h * 0.5, MAX_LAT)
-            if lat1 > lat0:
-                rects.append((i, lon - w * 0.5, lon + w * 0.5, lat0, lat1))
+            # 每块屏四边各内缩半个间隔，使相邻边界留下 SCREEN_GAP 度的空隙，避免混叠
+            inset = SCREEN_GAP * 0.5
+            lon0 = lon - w * 0.5 + inset
+            lon1 = lon + w * 0.5 - inset
+            lat0 = max(lat - h * 0.5 + inset, -MAX_LAT)
+            lat1 = min(lat + h * 0.5 - inset, MAX_LAT)
+            if lat1 > lat0 and lon1 > lon0:
+                rects.append((i, lon0, lon1, lat0, lat1))
         return rects
 
     # ---------- 相机 ----------
