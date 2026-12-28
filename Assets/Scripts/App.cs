@@ -31,6 +31,9 @@ public class App : Entry {
     }
 #endif
 
+    // 处理多显示器：记录输出屏幕，避免录到自身画面
+    this.gameObject.AddComponent<DisplaySetup>();
+
     // inject context
     var manager = this.Add(this.GetComponentInChildren<HDD_Manager>());
 #if UNITY_EDITOR
@@ -81,6 +84,16 @@ public class App : Entry {
         eb.Invoke("tip", "AutoLookAtCamera: " + Config.instance.AutoLookAtCamera);
       }
 
+      // Ctrl + Alt + Left/Right to switch output display
+      if (Input.GetKey(KeyCode.LeftControl) && Input.GetKey(KeyCode.LeftAlt)) {
+        if (Input.GetKeyDown(KeyCode.LeftArrow) && DisplaySetup.instance != null) {
+          DisplaySetup.instance.CycleOutputDisplay(-1);
+        }
+        if (Input.GetKeyDown(KeyCode.RightArrow) && DisplaySetup.instance != null) {
+          DisplaySetup.instance.CycleOutputDisplay(1);
+        }
+      }
+
       // press esc to exit
       if (Input.GetKeyDown(KeyCode.Escape)) {
         this.ExitGame();
@@ -88,7 +101,12 @@ public class App : Entry {
 
       // press enter to toggle full screen
       if (Input.GetKeyDown(KeyCode.Return)) {
-        Screen.fullScreen = !Screen.fullScreen;
+        // 全屏由 DisplaySetup 用 Win32 管理，始终停留在当前输出屏
+        if (DisplaySetup.instance != null) {
+          DisplaySetup.instance.ToggleFullScreen();
+        } else {
+          Screen.fullScreen = !Screen.fullScreen;
+        }
       }
     });
   }

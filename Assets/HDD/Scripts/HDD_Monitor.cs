@@ -33,11 +33,15 @@ namespace HyperDesktopDuplication {
     string filename; // name of shared memory
     Transform mouse;
     (int, int) mousePixelPosition;
+    Vector2 mousePixelSize = new Vector2(1, 1);
     Shremdup.PointerShape pointerShapeCache;
     Material mouseMaterial;
     Shremdup.DisplayInfo info;
     DesktopRenderer desktopRenderer;
+    SphereScreen screen;
     bool destroyed;
+    Texture2D dotTexture;
+    int diagFrames;
 
     public int id { get; private set; } = 0;
     public int pixelWidth => (int)this.info.PixelWidth;
@@ -64,8 +68,28 @@ namespace HyperDesktopDuplication {
       this.texture = new Texture2D(this.portrait ? this.pixelHeight : this.pixelWidth, this.portrait ? this.pixelWidth : this.pixelHeight, TextureFormat.BGRA32, false);
       this.desktopRenderer.GetComponent<Renderer>().material.mainTexture = this.texture;
       Logger.Log($"display {this.id}: texture created with size: {this.pixelWidth}x{this.pixelHeight}");
-      this.desktopRenderer.transform.localScale = new Vector3(this.width, this.height, 1); // resize to a proper size
-      this.desktopRenderer.transform.localRotation = Quaternion.Euler(0, 0, this.rotation * 90 - 90); // rotate to a proper angle
+      // 球面画面：以相机为球心，对角视场固定，滚转恒为 0
+      var desktop = this.desktopRenderer.transform;
+      desktop.localPosition = Vector3.zero;
+      desktop.localRotation = Quaternion.identity;
+      desktop.localScale = Vector3.one;
+      this.transform.localPosition = Vector3.zero;
+      this.transform.localRotation = Quaternion.identity;
+      this.transform.localScale = Vector3.one;
+
+      var cfg = Config.instance;
+      var radius = cfg.SphereRadius > 0 ? Mathf.Clamp(cfg.SphereRadius, 0.1f, 10f) : 1f;
+      var fov = cfg.ScreenDiagonalFov > 0 ? cfg.ScreenDiagonalFov : 43f;
+      var aspect = (float)this.width / Mathf.Max(1, this.height);
+      var diagonal = radius * fov * Mathf.Deg2Rad;
+      var arcWidth = diagonal / Mathf.Sqrt(1f + 1f / (aspect * aspect));
+      var sphereCenter = Camera.main != null ? Camera.main.transform.position : Vector3.zero;
+      this.screen = this.desktopRenderer.gameObject.AddComponent<SphereScreen>();
+      this.screen.Initialize(sphereCenter, radius, arcWidth, arcWidth / aspect, this.rotation * 90 - 90);
+
+      // 球面模式下不再使用平面碰撞体（鼠标拾取改为射线与球面片求交）
+      var box = this.desktopRenderer.GetComponent<Collider>();
+      if (box != null) Destroy(box);
 
       this.CreateCapture();
     }
@@ -107,17 +131,8 @@ namespace HyperDesktopDuplication {
         }
 
         if (res.PointerPosition != null) {
-          // update mouse position
+          // 记录指针像素坐标（仅用于光标形状蒙版），位置由系统光标决定
           var pos = res.PointerPosition;
-          if (pos.Visible) {
-            mouse.gameObject.SetActive(true);
-          } else {
-            mouse.gameObject.SetActive(false);
-          }
-          // set z to -0.001 to make sure it's in front of the desktop
-          // TODO: use width instead of pixel_width?
-          // e.g. x = (-this.pixel_width / 2 + pos.X) * this.width / this.pixel_width
-          mouse.localPosition = new Vector3(-this.pixelWidth / 2 + pos.X + this.mouse.transform.localScale.x / 2, -this.pixelHeight / 2 + pos.Y + this.mouse.transform.localScale.y / 2, -0.001f);
           this.mousePixelPosition = (pos.X, pos.Y);
         }
 
@@ -163,7 +178,7 @@ namespace HyperDesktopDuplication {
                 cursorTexture.SetPixelData(textureBuffer, 0);
                 cursorTexture.Apply();
                 this.mouseMaterial.mainTexture = cursorTexture;
-                this.mouse.transform.localScale = new Vector3(shape.Width, shape.Height / 2, 1);
+                this.SetMouseScale(shape.Width, shape.Height / 2);
                 break;
               }
             case 2: {
@@ -172,7 +187,7 @@ namespace HyperDesktopDuplication {
                 cursorTexture.SetPixelData(shape.Data.ToByteArray(), 0);
                 cursorTexture.Apply();
                 this.mouseMaterial.mainTexture = cursorTexture;
-                this.mouse.transform.localScale = new Vector3(shape.Width, shape.Height, 1);
+                this.SetMouseScale(shape.Width, shape.Height);
                 break;
               }
             case 4: {
@@ -230,12 +245,73 @@ namespace HyperDesktopDuplication {
       cursorTexture.SetPixelData(raw, 0);
       cursorTexture.Apply();
       this.mouseMaterial.mainTexture = cursorTexture;
-      this.mouse.transform.localScale = new Vector3(shape.Width, shape.Height, 1);
+      this.SetMouseScale(shape.Width, shape.Height);
+    }
+
+    /// 把光标像素尺寸换算成球面上的实际尺寸
+    void SetMouseScale(float pixelWidth, float pixelHeight) {
+      this.mousePixelSize = new Vector2(pixelWidth, pixelHeight);
+      var metersPerPixel = this.screen != null
+        ? this.screen.arcWidth / Mathf.Max(1, this.pixelWidth)
+        : 0.01f;
+      this.mouse.transform.localScale = new Vector3(pixelWidth * metersPerPixel, pixelHeight * metersPerPixel, 1);
     }
 
     void Update() {
       // call take capture in Update to control the request interval
       if (this.state == State.TakeCaptureDone && this.desktopRenderer.visible) this.TakeCapture();
+      UpdateMouseFromSystem();
+    }
+
+    /// 直接用系统光标坐标与热点决定虚拟光标位置，并贴合球面
+    void UpdateMouseFromSystem() {
+      if (this.screen == null || this.mouse == null) return;
+
+      Win32.POINT p;
+      int hx, hy;
+      if (!Win32.TryGetCursorInfo(out p, out hx, out hy)) return;
+
+      var localX = p.x - this.info.Left;
+      var localY = p.y - this.info.Top;
+      var inside = localX >= 0 && localX < this.pixelWidth && localY >= 0 && localY < this.pixelHeight;
+      this.mouse.gameObject.SetActive(inside);
+      if (!inside) return;
+
+      // 让光标热点落在指针处：四边形以中心为原点，需补偿 (半个尺寸 - 热点)
+      // 额外的 CursorOffsetX/Y 用于修正固定的像素级偏差
+      var offsetX = Config.instance.CursorOffsetX;
+      var offsetY = Config.instance.CursorOffsetY;
+      var metersPerPixel = this.screen.arcWidth / Mathf.Max(1, this.pixelWidth);
+
+      float u, v;
+      if (Config.instance.CursorDotMode) {
+        // 点模式：不加任何锚点补偿，直接画一个小方块验证映射本身
+        u = localX / (float)Mathf.Max(1, this.pixelWidth);
+        v = 1f - localY / (float)Mathf.Max(1, this.pixelHeight);
+        this.mouse.transform.localScale = Vector3.one * (40f * metersPerPixel);
+        if (this.dotTexture == null) {
+          this.dotTexture = new Texture2D(1, 1, TextureFormat.ARGB32, false);
+          this.dotTexture.SetPixel(0, 0, Color.white);
+          this.dotTexture.Apply();
+          Logger.Log($"[Cursor] dot mode active, size=40px ({40f * metersPerPixel:F4}m)");
+        }
+        this.mouseMaterial.mainTexture = this.dotTexture;
+        this.mouseMaterial.color = Color.magenta;
+      } else {
+        u = (localX - hx + this.mousePixelSize.x / 2f + offsetX) / Mathf.Max(1, this.pixelWidth);
+        v = 1f - (localY - hy + this.mousePixelSize.y / 2f + offsetY) / Mathf.Max(1, this.pixelHeight);
+        this.mouseMaterial.color = Color.white;
+      }
+      u = Mathf.Clamp01(u);
+      v = Mathf.Clamp01(v);
+
+      var dir = this.screen.DirectionAt(u, v);
+      this.mouse.position = this.screen.sphereCenter + dir * (this.screen.radius * 0.997f);
+      this.mouse.rotation = Quaternion.LookRotation(dir);
+
+      if (Config.instance.CursorDotMode && (++this.diagFrames % 60 == 0)) {
+        Logger.Log($"[CursorDbg] p=({p.x},{p.y}) hotspot=({hx},{hy}) info=({this.info.Left},{this.info.Top}) size={this.pixelWidth}x{this.pixelHeight} local=({localX},{localY}) uv=({u:F3},{v:F3}) active={this.mouse.gameObject.activeSelf}");
+      }
     }
 
     public void DestroyMonitor() {

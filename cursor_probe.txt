@@ -1,0 +1,18 @@
+[23:10:49] target=左上 point=(80, 80) click=(80, 78) system=(80, 78)
+    [2026/12/27 22:58:47] [Log]: HyperDesktopDuplication: [Cursor] pos=(701,726) local=(701,726) hotspot=(0,0) shape=1x1
+[23:10:51] target=右上 point=(1456, 80) click=(1455, 78) system=(1455, 78)
+    [2026/12/27 22:58:47] [Log]: HyperDesktopDuplication: [Cursor] pos=(701,726) local=(701,726) hotspot=(0,0) shape=1x1
+[23:10:53] target=左下 point=(80, 784) click=(79, 782) system=(79, 782)
+    [2026/12/27 22:58:47] [Log]: HyperDesktopDuplication: [Cursor] pos=(701,726) local=(701,726) hotspot=(0,0) shape=1x1
+[23:10:54] target=右下 point=(1456, 784) click=(1456, 784) system=(1456, 784)
+    [2026/12/27 22:58:47] [Log]: HyperDesktopDuplication: [Cursor] pos=(701,726) local=(701,726) hotspot=(0,0) shape=1x1
+[23:12:16] target=左上 point=(80, 80) click=(78, 79) system=(78, 79)
+    [2026/12/27 23:12:16] [Log]: HyperDesktopDuplication: [Cursor] pos=(98,98) local=(98,98) hotspot=(0,0) uv=(0.0594,0.8944) shape=32x32 scale=0.0218x0.0218 radius=2.00
+[23:12:20] target=右上 point=(1456, 80) click=(1455, 81) system=(1455, 81)
+    [2026/12/27 23:12:20] [Log]: HyperDesktopDuplication: [Cursor] pos=(1818,101) local=(1818,101) hotspot=(0,0) uv=(0.9552,0.8917) shape=32x32 scale=0.0218x0.0218 radius=2.00
+[23:12:23] target=左下 point=(80, 784) click=(80, 783) system=(80, 783)
+    [2026/12/27 23:12:22] [Log]: HyperDesktopDuplication: [Cursor] pos=(97,974) local=(97,974) hotspot=(0,0) uv=(0.0589,0.0833) shape=32x32 scale=0.0218x0.0218 radius=2.00
+[23:12:27] target=右下 point=(1456, 784) click=(1457, 784) system=(1457, 784)
+    [2026/12/27 23:12:26] [Log]: HyperDesktopDuplication: [Cursor] pos=(1820,981) local=(1820,981) hotspot=(0,0) uv=(0.9563,0.0769) shape=32x32 scale=0.0218x0.0218 radius=2.00
+[23:12:40] target=左上 point=(80, 80) click=(717, 352) system=(717, 352)
+    [2026/12/27 23:12:38] [Log]: HyperDesktopDuplication: [Cursor] pos=(896,440) local=(896,440) hotspot=(0,0) uv=(0.4750,0.5778) shape=32x32 scale=0.0218x0.0218 radius=0.63

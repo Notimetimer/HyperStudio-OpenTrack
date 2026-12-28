@@ -20,6 +20,16 @@ public class Config {
   public string OpenTrackHost;
   public int OpenTrackPort;
   public float OpenTrackPositionScale;
+  public bool ForceOutputDisplay;
+  public string OutputDisplayName;
+  public int OutputDisplayIndex;
+  public bool CaptureOutputDisplay;
+  public float SphereRadius;
+  public float ScreenDiagonalFov;
+  public float CameraFov;
+  public float CursorOffsetX;
+  public float CursorOffsetY;
+  public bool CursorDotMode;
   public MonitorConfig[] Monitors;
 
   public static Config Load() {
@@ -39,13 +49,19 @@ public class Config {
       config.OpenTrackHost = "127.0.0.1";
       config.OpenTrackPort = 4242;
       config.OpenTrackPositionScale = 0.01f;
+      config.SphereRadius = 1f;
+      config.ScreenDiagonalFov = 43f;
+      config.CameraFov = 50f;
       config.Monitors = new MonitorConfig[0];
       changed = true;
     }
-    // 兼容缺少 opentrack 字段的旧 config.json
+    // 兼容缺少新字段的旧 config.json
     if (config.OpenTrackHost == null) { config.OpenTrackHost = "127.0.0.1"; changed = true; }
     if (config.OpenTrackPort <= 0) { config.OpenTrackPort = 4242; changed = true; }
     if (config.OpenTrackPositionScale <= 0) { config.OpenTrackPositionScale = 0.01f; changed = true; }
+    if (config.SphereRadius <= 0) { config.SphereRadius = 1f; changed = true; }
+    if (config.ScreenDiagonalFov <= 0) { config.ScreenDiagonalFov = 43f; changed = true; }
+    if (config.CameraFov <= 0) { config.CameraFov = 50f; changed = true; }
     if (changed) Save(config);
     return config;
   }
