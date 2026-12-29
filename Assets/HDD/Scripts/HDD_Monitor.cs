@@ -17,14 +17,6 @@ namespace HyperDesktopDuplication {
     static extern bool CloseHandle(IntPtr handle);
     const int FILE_MAP_ALL_ACCESS = ((0x000F0000) | 0x0001 | 0x0002 | 0x0004 | 0x0008 | 0x0010);
 
-    enum State {
-      Idle,
-      CreateCapture,
-      TakeCapture,
-      TakeCaptureDone,
-    }
-
-    State state = State.Idle;
     Shremdup.Shremdup.ShremdupClient client;
     IntPtr handle;
     IntPtr address;
@@ -42,6 +34,11 @@ namespace HyperDesktopDuplication {
     bool destroyed;
     Texture2D dotTexture;
     int diagFrames;
+    // 性能统计：每 2 秒汇总采集帧率与单帧耗时（只在 LogToFile 打开时输出）
+    float perfTimer;
+    int perfFrames;
+    float perfCaptureMs;
+    float perfUploadMs;
 
     public int id { get; private set; } = 0;
     public int pixelWidth => (int)this.info.PixelWidth;
@@ -107,8 +104,6 @@ namespace HyperDesktopDuplication {
     }
 
     async void CreateCapture() {
-      this.state = State.CreateCapture;
-
       await client.CreateCaptureAsync(new Shremdup.CreateCaptureRequest { Id = (uint)this.id, Name = filename, Open = false });
 
       this.handle = OpenFileMapping(FILE_MAP_ALL_ACCESS, false, filename);
@@ -123,14 +118,30 @@ namespace HyperDesktopDuplication {
         return;
       }
 
-      this.TakeCapture();
+      this.CaptureLoop();
     }
 
-    async void TakeCapture() {
-      this.state = State.TakeCapture;
+    /// 常驻采集驱动：上一轮采集一结束就立刻开始下一轮，让采集与渲染重叠进行。
+    /// 原来由 Update 每帧驱动一次，16.6ms 的 gRPC 往返加上"等下一帧再发起"的空转，
+    /// 实际只有约 30fps；改成循环后同一往返时间可以跑满 60fps。
+    async void CaptureLoop() {
+      while (!this.destroyed) {
+        if (!this.desktopRenderer.visible) {
+          await Task.Delay(100);
+          continue;
+        }
+        var start = Time.realtimeSinceStartup;
+        await this.TakeCapture();
+        // 桌面静止时 duplication 不会有新帧、请求会立刻返回，稍等避免空转
+        if (Time.realtimeSinceStartup - start < 0.002f) await Task.Delay(2);
+      }
+    }
 
+    async Task TakeCapture() {
       try {
+        var captureStart = Time.realtimeSinceStartup;
         var res = await client.TakeCaptureAsync(new Shremdup.TakeCaptureRequest { Id = (uint)this.id });
+        var captureMs = (Time.realtimeSinceStartup - captureStart) * 1000f;
 
         // don't access memory if this is destroyed
         // to avoid crash
@@ -138,8 +149,12 @@ namespace HyperDesktopDuplication {
 
         if (res.DesktopUpdated) {
           // load from shared memory
+          var uploadStart = Time.realtimeSinceStartup;
           texture.LoadRawTextureData(address, bufSize);
           texture.Apply();
+          this.perfUploadMs += (Time.realtimeSinceStartup - uploadStart) * 1000f;
+          this.perfCaptureMs += captureMs;
+          this.perfFrames++;
         }
 
         if (res.PointerPosition != null) {
@@ -221,8 +236,6 @@ namespace HyperDesktopDuplication {
       } catch (Exception e) {
         Logger.Log($"display {this.id}: TakeCapture failed: {e}");
       }
-
-      this.state = State.TakeCaptureDone;
     }
 
     void UpdatePointerShapeWithMask() {
@@ -273,18 +286,28 @@ namespace HyperDesktopDuplication {
     }
 
     void Update() {
-      // call take capture in Update to control the request interval
-      if (this.state == State.TakeCaptureDone && this.desktopRenderer.visible) this.TakeCapture();
+      // 采集由常驻的 CaptureLoop 驱动（与渲染重叠），这里只做性能统计
       // 光标不再自绘：改由外部叠加层（cursor_overlay.py）把光标画进桌面像素，
       // 物理屏与虚拟屏的光标都随画面一起被录制，球面画面里也不会出现两个光标
+
+      // 每 2 秒汇总一次：采集帧率 / gRPC 往返 / 纹理上传耗时
+      this.perfTimer += Time.unscaledDeltaTime;
+      if (this.perfTimer >= 2f) {
+        if (Config.instance.LogToFile) {
+          var n = Mathf.Max(1, this.perfFrames);
+          Logger.Log($"[Perf] display {this.id} fps={this.perfFrames / this.perfTimer:F1} " +
+                     $"capture={this.perfCaptureMs / n:F2}ms upload={this.perfUploadMs / n:F2}ms");
+        }
+        this.perfTimer = 0f;
+        this.perfFrames = 0;
+        this.perfCaptureMs = 0f;
+        this.perfUploadMs = 0f;
+      }
     }
 
     public void DestroyMonitor() {
       if (this.destroyed) return;
       this.destroyed = true;
-
-      // first, set to idle to prevent further updates
-      this.state = State.Idle;
 
       // close shared memory file
       if (address != IntPtr.Zero && !UnmapViewOfFile(address)) {

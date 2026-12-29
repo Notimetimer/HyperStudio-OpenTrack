@@ -15,6 +15,6 @@
   "CameraFov": 20.0,
   "ScreenGap": 0.5,
   "LogToFile": false,
-  "LogTags": [],
+  "LogTags": ["Perf"],
   "Monitors": []
 }

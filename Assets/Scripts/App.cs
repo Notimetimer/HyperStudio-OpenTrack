@@ -20,7 +20,8 @@ public class App : Entry {
           var matched = false;
           for (var i = 0; i < tags.Length; i++) {
             if (string.IsNullOrEmpty(tags[i])) continue;
-            if (str.StartsWith("[" + tags[i] + "]")) { matched = true; break; }
+            // 日志正文可能带 Logger 的 "HyperDesktopDuplication: " 前缀，所以用包含匹配
+            if (str.Contains("[" + tags[i] + "]")) { matched = true; break; }
           }
           if (!matched) return;
         }
@@ -122,6 +123,19 @@ public class App : Entry {
         } else {
           Screen.fullScreen = !Screen.fullScreen;
         }
+      }
+    });
+
+    // 全局帧率统计：每 2 秒一次，只在 LogToFile 打开时写盘
+    var perfTimer = 0f;
+    var perfFrames = 0;
+    this.onUpdate.AddListener(() => {
+      perfTimer += Time.unscaledDeltaTime;
+      perfFrames++;
+      if (perfTimer >= 2f) {
+        if (Config.instance.LogToFile) HyperDesktopDuplication.Logger.Log($"[Perf] app fps={perfFrames / perfTimer:F1}");
+        perfTimer = 0f;
+        perfFrames = 0;
       }
     });
   }

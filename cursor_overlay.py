@@ -56,6 +56,16 @@ SYNCHRONIZE = 0x00100000
 PROCESS_TERMINATE = 0x0001
 WAIT_TIMEOUT = 0x00000102
 
+HWND_TOPMOST = ctypes.c_void_p(-1)
+GW_HWNDPREV = 3
+SWP_NOSIZE = 0x0001
+SWP_NOMOVE = 0x0002
+SWP_NOACTIVATE = 0x0010
+
+VERSION = "2026-12-29 zorder-fix"
+
+VK_LBUTTON = 0x01
+
 
 class CURSORINFO(ctypes.Structure):
   _fields_ = [
@@ -167,6 +177,18 @@ user32.MonitorFromPoint.argtypes = [w.POINT, w.DWORD]
 user32.MonitorFromPoint.restype = w.HMONITOR
 user32.GetCursorInfo.argtypes = [ctypes.POINTER(CURSORINFO)]
 user32.GetIconInfo.argtypes = [w.HANDLE, ctypes.POINTER(ICONINFO)]
+user32.GetWindow.restype = w.HWND
+user32.GetWindow.argtypes = [w.HWND, w.UINT]
+user32.SetWindowPos.restype = w.BOOL
+user32.SetWindowPos.argtypes = [
+  w.HWND, w.HWND, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int, w.UINT,
+]
+user32.IsWindowVisible.restype = w.BOOL
+user32.IsWindowVisible.argtypes = [w.HWND]
+user32.GetAsyncKeyState.restype = ctypes.c_short
+user32.GetAsyncKeyState.argtypes = [ctypes.c_int]
+kernel32.CreateMutexW.restype = w.HANDLE
+kernel32.CreateMutexW.argtypes = [ctypes.c_void_p, w.BOOL, w.LPCWSTR]
 kernel32.GetModuleHandleW.restype = w.HINSTANCE
 kernel32.CreateToolhelp32Snapshot.restype = w.HANDLE
 kernel32.OpenProcess.restype = w.HANDLE
@@ -189,6 +211,26 @@ gdi32.GetDIBits.argtypes = [
 @WNDPROC
 def wnd_proc(hwnd, msg, wparam, lparam):
   return user32.DefWindowProcW(hwnd, msg, wparam, lparam)
+
+
+def keep_on_top(hwnd):
+  """任务栏、开始菜单等 shell 窗口同样是 topmost，且后插入的会排在我们上面，
+  导致叠加光标被盖住（眼镜里就看不到光标了）。检测到上方有可见窗口时，把自己重新插回
+  topmost 组的最前面；本窗口是 click-through 的，置顶不会影响点击。
+
+  注意：z 序里我们上方常年挂着若干隐藏的 IME / tooltip 窗口，它们不算遮挡，
+  所以必须向上找到第一个"可见"窗口再判断，否则会每 50ms 无意义地置顶一次。"""
+  cur = user32.GetWindow(hwnd, GW_HWNDPREV)
+  for _ in range(8):
+    if not cur:
+      return False
+    if user32.IsWindowVisible(cur):
+      break
+    cur = user32.GetWindow(cur, GW_HWNDPREV)
+  else:
+    return False
+  return bool(user32.SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0,
+                                  SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE))
 
 
 def monitor_scale(hmon):
@@ -410,6 +452,18 @@ def terminate_process(exe_name):
 
 
 def main():
+  # 控制台按行刷新，避免输出被重定向/管道时看不到实时信息
+  try:
+    sys.stdout.reconfigure(line_buffering=True)
+  except Exception:
+    pass
+
+  # 单实例守卫：避免旧进程残留时两个叠加层互相抢 z 序（也会让人误以为新版没生效）
+  kernel32.CreateMutexW(None, False, "Local\\HyperStudioCursorOverlay")
+  if kernel32.GetLastError() == 183:  # ERROR_ALREADY_EXISTS
+    print("another cursor_overlay is already running, exiting")
+    return 1
+
   watch = ""
   kill = ""
   argv = sys.argv[1:]
@@ -438,7 +492,7 @@ def main():
     return 1
 
   user32.ShowWindow(hwnd, SW_SHOWNOACTIVATE)
-  print("cursor overlay running" + (f", watching {watch}" if watch else "") + (f", will kill {kill}" if kill else "") + " (Ctrl+C to stop)")
+  print(f"cursor overlay v{VERSION} running" + (f", watching {watch}" if watch else "") + (f", will kill {kill}" if kill else "") + " (Ctrl+C to stop)")
 
   blend = BLENDFUNCTION(AC_SRC_OVER, 0, 255, AC_SRC_ALPHA)
   msg = w.MSG()
@@ -448,6 +502,9 @@ def main():
   visible = True
   watched_pid = 0
   last_watch_check = 0.0
+  last_top_check = 0.0
+  last_mouse_down = False
+  top_contested = False
   watch_seen = not watch
 
   try:
@@ -473,6 +530,21 @@ def main():
             if kill:
               print(f"terminating {kill}: {'ok' if terminate_process(kill) else 'not found'}")
             return 0
+
+      # 定期自检 z 序：被任务栏/开始菜单这类 shell 窗口盖住时把自己重新置顶。
+      # 被压住时（top_contested）缩短到每帧检查，抢回后回到 50ms 一次；点击瞬间额外补一次，
+      # 因为点击任务栏按钮会触发 shell 的激活&置顶，那一两帧最容易被盖。
+      mouse_down = (user32.GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0
+      clicked = mouse_down and not last_mouse_down
+      last_mouse_down = mouse_down
+
+      now_top = time.time()
+      if clicked:
+        last_top_check = now_top
+        top_contested = keep_on_top(hwnd)
+      elif now_top - last_top_check >= (0.005 if top_contested else 0.05):
+        last_top_check = now_top
+        top_contested = keep_on_top(hwnd)
 
       ci = CURSORINFO()
       ci.cbSize = ctypes.sizeof(CURSORINFO)

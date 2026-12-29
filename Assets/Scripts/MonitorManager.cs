@@ -4,10 +4,6 @@ using HyperDesktopDuplication;
 using UnityEngine;
 
 public class MonitorManager : CBC {
-  [SerializeField] float scale = 100;
-
-  static MonitorManager current;
-
   static void ForEachScreen(System.Action<SphereScreen> action) {
     var screens = FindObjectsOfType<SphereScreen>();
     foreach (var s in screens) action(s);
@@ -26,10 +22,6 @@ public class MonitorManager : CBC {
   /// 复位所有屏幕的拖拽偏移与缩放
   public static void ResetLayout() {
     ForEachScreen(s => s.ResetView());
-  }
-
-  void Awake() {
-    current = this;
   }
 
   HDD_Manager manager;
