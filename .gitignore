@@ -74,3 +74,4 @@ uDesktopDuplication.log
 *.pyc
 log.txt
 log.txt
+/Release
