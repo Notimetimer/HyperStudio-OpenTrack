@@ -82,6 +82,8 @@ DXGI Desktop Duplication 抓到的帧**不含 GPU 硬件光标层**，而虚拟�
 | `ScreenDiagonalFov` | 43.0 | 整个布局的对角张角（度） |
 | `CameraFov` | 20.0 | 相机视场角（度），`Ctrl+R` 复位到此值 |
 | `ScreenGap` | 0.5 | 相邻屏幕间隙（度） |
+| `LogToFile` | false | 是否把日志写入 `log.txt`（默认关闭，改完重启生效） |
+| `LogTags` | [] | 只记录指定前缀的日志，例如 `["Layout", "Display"]`；空数组 = 不过滤 |
 | `ShowOnAllDesktops` | true | 窗口显示在所有虚拟桌面 |
 | `AutoLookAtCamera` | true | 画面朝向相机 |
 | `TipMessageTimeout` | 5.0 | 屏幕提示停留秒数 |
@@ -108,7 +110,7 @@ python -m PyInstaller --onefile --console --name cursor_overlay \
   --distpath . --workpath build/pyi --specpath build/pyi cursor_overlay.py
 ```
 
-运行日志写在 exe 同目录的 `log.txt`（由 `App.cs` 挂到 `Application.logMessageReceived`），排查采集/布局问题时看 `[Display]`、`[Layout]`、`[OpenTrack]` 前缀的行。
+日志默认**不落盘**。需要排查时把 `config.json` 里的 `LogToFile` 改成 `true` 再启动，日志会写到 exe 同目录的 `log.txt`（`LogTags` 可只保留 `[Display]`、`[Layout]`、`[OpenTrack]` 这类前缀的行）；不写盘时 `Logger.Log` 仍然输出到 `Player.log`。
 
 主要代码：
 

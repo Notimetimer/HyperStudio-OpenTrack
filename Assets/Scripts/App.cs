@@ -9,16 +9,31 @@ using UnityEngine.SceneManagement;
 public class App : Entry {
   void Awake() {
 #if !UNITY_EDITOR
-    // write log files
-    var logFilename = "log.txt";
-    Application.LogCallback fileLogger = (string str, string stack, LogType type) => {
-      var writer = new StreamWriter(logFilename, true);
-      var stackStr = stack.Length > 0 ? "\n" + stack : "";
-      writer.WriteLine($"[{System.DateTime.Now}] [{type}]: {str}{stackStr}");
-      writer.Close();
-    };
-    Application.logMessageReceived += fileLogger;
-    this.onDestroy.AddListener(() => Application.logMessageReceived -= fileLogger);
+    // 日志默认不落盘：只有 config.json 里 LogToFile=true 时才写 log.txt
+    // LogTags 非空时只记录以 "[Tag]" 开头的消息，例如 ["Layout", "Display"]
+    if (Config.instance.LogToFile) {
+      var logFilename = "log.txt";
+      var tags = Config.instance.LogTags;
+      var writer = new StreamWriter(logFilename, true) { AutoFlush = true };
+      Application.LogCallback fileLogger = (string str, string stack, LogType type) => {
+        if (tags != null && tags.Length > 0) {
+          var matched = false;
+          for (var i = 0; i < tags.Length; i++) {
+            if (string.IsNullOrEmpty(tags[i])) continue;
+            if (str.StartsWith("[" + tags[i] + "]")) { matched = true; break; }
+          }
+          if (!matched) return;
+        }
+        var stackStr = stack.Length > 0 ? "\n" + stack : "";
+        writer.WriteLine($"[{System.DateTime.Now}] [{type}]: {str}{stackStr}");
+      };
+      Application.logMessageReceived += fileLogger;
+      this.onDestroy.AddListener(() => {
+        Application.logMessageReceived -= fileLogger;
+        writer.Flush();
+        writer.Dispose();
+      });
+    }
 #endif
 
     // show on all desktops

@@ -1,8 +1,8 @@
 # 后续更新计划
 
-> 记录时间：2026-12-28 ｜ 状态：待实施 ｜ 当前已定型版本见 `README.md`
+> 记录时间：2026-12-28 ｜ 状态：**两条均已实施**（见每节的「实施结果」）｜ 当前版本见 `README.md`
 
-本文只记录**尚未实施**的改动，两条按建议顺序排列。
+以下两条已按计划落地，保留原文作为设计依据与验收清单。
 
 ---
 
@@ -39,6 +39,12 @@
 - 把 `LogToFile` 改为 `true` 重启，`log.txt` 内容格式与现在一致（`[时间] [日志类型]: 正文`）。
 - `LogTags = ["Layout"]` 时只有 `[Layout]` 行被写入。
 - 关闭程序后文件句柄释放，可以直接删除 `log.txt` 不被占用。
+
+### 实施结果（已完成）
+
+- `Config.cs`：新增 `LogToFile`（默认 `false`）与 `LogTags`（默认空数组，旧配置缺字段时自动补上并回写）。
+- `App.cs`：整段落盘逻辑包进 `if (Config.instance.LogToFile)`；回调持有一个 `AutoFlush` 的 `StreamWriter`，退出时 `Flush + Dispose`；`LogTags` 非空时按 `[Tag]` 前缀过滤。
+- `config.json`：已补上两个字段的默认值。
 
 ---
 
@@ -78,6 +84,13 @@
 - 同一张桌面截图，投影画面与源桌面色值一致（可对比同一处纯色区域，无明显偏亮/偏灰）。
 - 球面各角度观察：无高光带、无渐变反光、无阴影，屏幕边缘不发灰。
 - 拖动 / 滚轮 FOV / `Ctrl + 滚轮` 缩放 / `Ctrl + R` 复位行为与改动前完全一致。
+
+### 实施结果（已完成）
+
+- 新增 `Assets/HDD/Shaders/DesktopUnlit.shader`（`HyperStudio/DesktopUnlit`，无光照、`Cull Off`、保留 `_Color` 以支持悬停高亮）与 `Assets/HDD/Materials/DesktopUnlit.mat`。
+- `HDD_Monitor.prefab`：`DesktopRenderer` 材质从内置默认 Standard 换成 `DesktopUnlit`；两个 `MeshRenderer` 的 `m_CastShadows` / `m_ReceiveShadows` 置 0，`m_LightProbeUsage` / `m_ReflectionProbeUsage` 置 0。
+- `SampleScene.unity`：删除 `Directional Light` 的 GameObject / Light / Transform 三个块，父物体的 `m_Children` 与 `RenderSettings.m_Sun` 一并清理，无悬挂引用。
+- 构建日志确认：着色器编译通过（`HyperStudio/DesktopUnlit` pass vp/fp）、场景正常加载、`Build Finished, Result: Success`。
 
 ---
 

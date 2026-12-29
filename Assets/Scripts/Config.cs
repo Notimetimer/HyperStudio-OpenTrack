@@ -28,6 +28,9 @@ public class Config {
   public float ScreenDiagonalFov;
   public float CameraFov;
   public float ScreenGap;
+  // 日志默认不落盘，仅在 LogToFile 打开时写 log.txt；LogTags 为空表示不过滤
+  public bool LogToFile;
+  public string[] LogTags;
   public MonitorConfig[] Monitors;
 
   public static Config Load() {
@@ -51,6 +54,8 @@ public class Config {
       config.ScreenDiagonalFov = 43f;
       config.CameraFov = 50f;
       config.ScreenGap = 0.5f;
+      config.LogToFile = false;
+      config.LogTags = new string[0];
       config.Monitors = new MonitorConfig[0];
       changed = true;
     }
@@ -62,6 +67,7 @@ public class Config {
     if (config.ScreenDiagonalFov <= 0) { config.ScreenDiagonalFov = 43f; changed = true; }
     if (config.CameraFov <= 0) { config.CameraFov = 50f; changed = true; }
     if (config.ScreenGap < 0) { config.ScreenGap = 0.5f; changed = true; }
+    if (config.LogTags == null) { config.LogTags = new string[0]; changed = true; }
     if (changed) Save(config);
     return config;
   }

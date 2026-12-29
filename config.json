@@ -14,5 +14,7 @@
   "ScreenDiagonalFov": 43.0,
   "CameraFov": 20.0,
   "ScreenGap": 0.5,
+  "LogToFile": false,
+  "LogTags": [],
   "Monitors": []
 }
