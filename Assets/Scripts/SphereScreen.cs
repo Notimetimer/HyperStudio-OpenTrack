@@ -3,7 +3,13 @@ using UnityEngine;
 /// 球面画面：把桌面纹理铺在以相机为球心的局部球面上。
 /// 只保留经纬度位置与半径，滚转恒为 0；纬度限制在 ±75°，避免万向锁。
 public class SphereScreen : MonoBehaviour {
-  public const float MAX_LATITUDE = 75f;
+  /// 纬度裁剪上限（度），来自 config.json 的 MaxLatitude，缺省 75
+  static float maxLatitude {
+    get {
+      var v = Config.instance != null ? Config.instance.MaxLatitude : 0f;
+      return v > 0f ? Mathf.Min(v, 89f) : 75f;
+    }
+  }
   const float MAX_HALF_ANGLE = 80f;   // 单个方向上的最大半张角，避免半径极小时球面自身缠绕
   const float MIN_RADIUS = 0.1f;
   const float MAX_RADIUS = 10f;
@@ -37,7 +43,7 @@ public class SphereScreen : MonoBehaviour {
     arcWidth = baseArcWidth * zoom;
     arcHeight = baseArcHeight * zoom;
     yaw = baseYaw * zoom + dragYaw;
-    pitch = Mathf.Clamp(basePitch * zoom + dragPitch, -MAX_LATITUDE, MAX_LATITUDE);
+    pitch = Mathf.Clamp(basePitch * zoom + dragPitch, -maxLatitude, maxLatitude);
     Rebuild();
   }
 

@@ -15,6 +15,12 @@ public class MonitorControl : CBC {
     var initialFov = Config.instance.CameraFov > 0f
       ? Config.instance.CameraFov
       : (Camera.main != null ? Camera.main.fieldOfView : 60f);
+    // 视场角上下限、视场角步长、整体缩放步长全部来自 config.json（均为等比调节）
+    var fovMin = Mathf.Clamp(Config.instance.CameraFovMin, 1f, 179f);
+    var fovMax = Mathf.Clamp(Config.instance.CameraFovMax, fovMin + 0.5f, 179f);
+    var fovStep = Mathf.Clamp(Config.instance.CameraFovStep, 0.001f, 0.5f);
+    var zoomStep = Mathf.Clamp(Config.instance.SphereZoomStep, 0.001f, 0.5f);
+    initialFov = Mathf.Clamp(initialFov, fovMin, fovMax);
 
     this.onUpdate.AddListener(() => {
       var screen = this.GetComponentInChildren<SphereScreen>();
@@ -59,19 +65,27 @@ public class MonitorControl : CBC {
         var scroll = Input.GetAxis("Mouse ScrollWheel");
         var ctrl = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
         var camera = Camera.main;
+        // Unity 的 Mouse ScrollWheel 每格约 0.1，所以"每格比例"要换算成 step * 10；
+        // 增大方向乘 (1+k)、减小方向除 (1+k)，这样来回滚严格互逆，不会累积漂移
+        var scrollStep = 10f;
+        var kFov = Mathf.Abs(scroll) * fovStep * scrollStep;
+        var kZoom = Mathf.Abs(scroll) * zoomStep * scrollStep;
         if (ctrl) {
-          // ctrl + 滚轮调节球面半径：向上缩小半径（画面变大），向下增大半径
-          if (Mathf.Abs(scroll) > 0.0001f) MonitorManager.SetLayoutZoom(screen.zoom * (1f + scroll * 0.5f));
-          if (Input.GetKeyDown(KeyCode.PageUp)) MonitorManager.SetLayoutZoom(screen.zoom * 1.05f);
-          if (Input.GetKeyDown(KeyCode.PageDown)) MonitorManager.SetLayoutZoom(screen.zoom / 1.05f);
+          // ctrl + 滚轮调节整体缩放：向上放大（等效缩小球面半径），向下缩小
+          if (scroll > 0.0001f) MonitorManager.SetLayoutZoom(screen.zoom * (1f + kZoom));
+          else if (scroll < -0.0001f) MonitorManager.SetLayoutZoom(screen.zoom / (1f + kZoom));
+          if (Input.GetKeyDown(KeyCode.PageUp)) MonitorManager.SetLayoutZoom(screen.zoom * (1f + zoomStep));
+          if (Input.GetKeyDown(KeyCode.PageDown)) MonitorManager.SetLayoutZoom(screen.zoom / (1f + zoomStep));
         } else {
           // 滚轮调节相机视场角：向上变长焦（视场角变小），向下变广角
-          if (Mathf.Abs(scroll) > 0.0001f && camera != null) {
-            camera.fieldOfView = Mathf.Clamp(camera.fieldOfView * (1f - scroll * 0.5f), 10f, 120f);
+          if (scroll > 0.0001f && camera != null) {
+            camera.fieldOfView = Mathf.Clamp(camera.fieldOfView / (1f + kFov), fovMin, fovMax);
+          } else if (scroll < -0.0001f && camera != null) {
+            camera.fieldOfView = Mathf.Clamp(camera.fieldOfView * (1f + kFov), fovMin, fovMax);
           }
           // 键盘兜底（滚轮事件到不了窗口时使用）
-          if (Input.GetKeyDown(KeyCode.PageUp) && camera != null) camera.fieldOfView = Mathf.Clamp(camera.fieldOfView * 0.95f, 10f, 120f);
-          if (Input.GetKeyDown(KeyCode.PageDown) && camera != null) camera.fieldOfView = Mathf.Clamp(camera.fieldOfView / 0.95f, 10f, 120f);
+          if (Input.GetKeyDown(KeyCode.PageUp) && camera != null) camera.fieldOfView = Mathf.Clamp(camera.fieldOfView / (1f + fovStep), fovMin, fovMax);
+          if (Input.GetKeyDown(KeyCode.PageDown) && camera != null) camera.fieldOfView = Mathf.Clamp(camera.fieldOfView * (1f + fovStep), fovMin, fovMax);
         }
 
         // ctrl + R to reset：回到布局初始方位、默认缩放、默认视场角
